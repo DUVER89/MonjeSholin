@@ -48,6 +48,7 @@ public class ControladorPersonaje2D : MonoBehaviour
 
     private Rigidbody rb;
     private float entradaHorizontal;
+    private float entradaHorizontalMovil; // input desde los botones táctiles (0 = sin presionar, -1 izq, 1 der)
     private bool estaEnSuelo;
     private bool mirandoDerecha = true;
     private float ultimoTiempoPoder = -999f;
@@ -91,11 +92,19 @@ public class ControladorPersonaje2D : MonoBehaviour
     private void LeerEntradaMovimiento()
     {
         var teclado = Keyboard.current;
-        if (teclado == null) { entradaHorizontal = 0f; return; }
-
         entradaHorizontal = 0f;
-        if (teclado.aKey.isPressed || teclado.leftArrowKey.isPressed) entradaHorizontal -= 1f;
-        if (teclado.dKey.isPressed || teclado.rightArrowKey.isPressed) entradaHorizontal += 1f;
+
+        if (teclado != null)
+        {
+            if (teclado.aKey.isPressed || teclado.leftArrowKey.isPressed) entradaHorizontal -= 1f;
+            if (teclado.dKey.isPressed || teclado.rightArrowKey.isPressed) entradaHorizontal += 1f;
+        }
+
+        // Si se está presionando un botón táctil, tiene prioridad sobre el teclado
+        if (entradaHorizontalMovil != 0f)
+        {
+            entradaHorizontal = entradaHorizontalMovil;
+        }
     }
 
     private void LeerEntradaSalto()
@@ -235,5 +244,28 @@ public class ControladorPersonaje2D : MonoBehaviour
         Gizmos.color = Color.red;
         Vector3 posicion = puntoDeteccionSuelo != null ? puntoDeteccionSuelo.position : transform.position;
         Gizmos.DrawWireSphere(posicion, radioDeteccionSuelo);
+    }
+
+    // ================= MÉTODOS PÚBLICOS PARA BOTONES TÁCTILES (Canvas UI) =================
+
+    /// <summary>Conectar al OnClick() del botón de Salto en el Canvas.</summary>
+    public void BotonSaltar()
+    {
+        quiereSaltar = true;
+    }
+
+    /// <summary>Conectar al OnClick() del botón de Lanzar Poder en el Canvas.</summary>
+    public void BotonLanzarPoder()
+    {
+        quiereLanzarPoder = true;
+    }
+
+    /// <summary>
+    /// Llamado por el script BotonDireccionMovil mientras se mantiene presionado
+    /// un botón de dirección. Pasa 1 para derecha, -1 para izquierda, 0 al soltar.
+    /// </summary>
+    public void SetEntradaHorizontalMovil(float direccion)
+    {
+        entradaHorizontalMovil = direccion;
     }
 }
